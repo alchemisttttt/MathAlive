@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MathAlive — See Math in Real Life</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <path d="M4 24 C 9 24, 11 8, 16 16 C 21 24, 23 8, 28 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="16" cy="16" r="3" fill="currentColor"/>
+          </svg>
+        </span>
+        <div>
+          <h1>MathAlive</h1>
+          <p class="tagline">Ask any math question and watch a custom animation brought to life.</p>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card ask-card" aria-label="Ask a math question">
+        <form id="ask-form" class="ask-form" autocomplete="off">
+          <label for="question-input" class="sr-only">Your math question</label>
+          <input
+            id="question-input"
+            name="question"
+            type="text"
+            placeholder="Ask any math question, e.g. How does a pendulum keep time?"
+            maxlength="500"
+            required
+          >
+          <button id="submit-btn" type="submit">Show me</button>
+        </form>
+
+        <div class="examples" aria-label="Example questions">
+          <span class="examples-label">Try an example:</span>
+          <div class="chip-row">
+            {% for topic in topics %}
+              <button
+                type="button"
+                class="chip"
+                data-question="{{ topic.example_question }}"
+                data-topic-id="{{ topic.id }}"
+              >
+                {{ topic.title }}
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <div id="status-banner" class="banner" role="status" aria-live="polite" hidden></div>
+
+      <section id="loading-state" class="card loading-card" hidden aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Generating your explanation and live animation…</span>
+      </section>
+
+      <section id="result-section" class="results" hidden>
+        <div class="card text-card">
+          <div class="text-block">
+            <h2 class="label">Simple explanation</h2>
+            <p id="explanation-text"></p>
+          </div>
+          <div class="divider"></div>
+          <div class="text-block">
+            <h2 class="label">In real life</h2>
+            <p id="example-text"></p>
+          </div>
+          <div id="key-idea-row" class="key-idea-row" hidden>
+            <span class="label">Key idea</span>
+            <span id="key-idea-text" class="key-idea-pill"></span>
+          </div>
+        </div>
+
+        <div id="anim-card" class="card anim-card" hidden>
+          <div class="anim-header">
+            <div>
+              <span class="label">Live animation</span>
+              <h2 id="anim-title">Visual</h2>
+            </div>
+            <div class="anim-actions">
+              <span id="live-readout" class="readout-pill" hidden></span>
+              <button id="replay-btn" type="button" class="ghost-btn">Replay</button>
+              <button id="regen-btn" type="button" class="ghost-btn">Regenerate</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <iframe
+              id="anim-frame"
+              class="anim-frame"
+              sandbox="allow-scripts"
+              title="Interactive live math animation"
+            ></iframe>
+            <canvas id="math-canvas" width="760" height="320" hidden></canvas>
+          </div>
+
+          <div class="controls-grid">
+            <div class="slider-box">
+              <div class="slider-header">
+                <label id="slider-label" for="param-slider">Value</label>
+                <output id="slider-value" for="param-slider"></output>
+              </div>
+              <input id="param-slider" type="range" min="0" max="100" step="1" value="50">
+              <div class="slider-bounds">
+                <span id="slider-min"></span>
+                <span id="slider-max"></span>
+              </div>
+            </div>
+
+            <div class="try-this-box">
+              <span class="try-badge">Try this</span>
+              <p id="try-this-text"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      MathAlive — See what math means in real life.
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='animations.js') }}"></script>
+  <script src="{{ url_for('static', filename='animations_extra.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
